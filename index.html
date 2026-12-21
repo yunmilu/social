@@ -1,78 +1,71 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8">
-
-  <meta name="viewport"
-        content="width=device-width, initial-scale=1">
-
-  <title>생각의 레이스 · 근로기준법</title>
-
-  <link rel="stylesheet" href="./style.css">
-  <script defer src="./script.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Labor Class Rally</title>
+  <link rel="stylesheet" href="/style.css" />
 </head>
-
 <body>
-
-  <main>
-
-    <header>
-      <strong>🏁 근로기준법</strong>
-
-      <a href="https://labor-class-rally.catbird1212.chatgpt.site/teacher">
-        교사 수업방 ↗
-      </a>
-    </header>
-
-    <h1>생각의 레이스</h1>
-
-    <form
-      method="get"
-      action="https://labor-class-rally.catbird1212.chatgpt.site/game"
-    >
-
-      <label for="code">
-        선생님이 알려 준 수업 코드 6자리
-      </label>
-
-      <input
-        id="code"
-        name="code"
-        type="text"
-        inputmode="numeric"
-        pattern="[0-9]{6}"
-        maxlength="6"
-        placeholder="000000"
-        autocomplete="off"
-        required
-      >
-
-      <button>
-        3D 레이스 참여하기
-      </button>
-
-      <button
-        class="sub"
-        formaction="https://labor-class-rally.catbird1212.chatgpt.site/light"
-      >
-        퀴즈로만 참여하기
-      </button>
-
-    </form>
-
-    <nav>
-
-      <a href="https://labor-class-rally.catbird1212.chatgpt.site/game?practice=8d2b9a35-437a-4c5b-b932-74888ef322cd">
-        코드 없이 청소년 노동권 레이스 연습 →
-      </a>
-
-      <a href="https://labor-class-rally.catbird1212.chatgpt.site/practice">
-        다른 연습 단원 보기
-      </a>
-
+  <header class="topbar">
+    <button type="button" class="brand" data-route="/">Labor Class Rally</button>
+    <nav class="nav">
+      <button type="button" class="nav-btn" data-route="/teacher">교직원용</button>
+      <button type="button" class="nav-btn primary" data-route="/game">게임시작</button>
     </nav>
+  </header>
 
+  <main class="wrap">
+    <!-- / 메인 -->
+    <section id="page-home" class="page active">
+      <h1>학급 랠리 포털</h1>
+      <p>교직원 코드 관리와 학생 랠리 게임을 한 주소 체계로 묶었습니다.</p>
+      <div class="actions">
+        <button type="button" class="btn" id="home-teacher-btn">교직원용 (#135660)</button>
+        <button type="button" class="btn primary" id="home-game-btn">게임시작 (?code=165360)</button>
+      </div>
+    </section>
+
+    <!-- /teacher#<코드> 교직원용 -->
+    <section id="page-teacher" class="page">
+      <div class="page-head">
+        <h2>교직원용</h2>
+        <span class="pill">해시 코드: <strong id="teacher-code">135660</strong></span>
+      </div>
+      <div class="row">
+        <input id="teacher-code-input" type="text" maxlength="12" placeholder="교직원 코드 (예: 135660)" />
+        <button type="button" class="btn" id="save-teacher-code">코드 적용</button>
+      </div>
+      <div class="row">
+        <input id="student-code-input" type="text" maxlength="12" placeholder="학생 게임 코드 (예: 165360)" />
+        <button type="button" class="btn primary" id="open-game-with-code">해당 코드로 게임 열기</button>
+      </div>
+      <ul id="notice-list" class="list"></ul>
+    </section>
+
+    <!-- /game?code=<코드> 게임 -->
+    <section id="page-game" class="page">
+      <div class="page-head">
+        <h2>게임 화면</h2>
+        <span class="pill">참여 코드: <strong id="game-code">165360</strong></span>
+      </div>
+      <div class="hud">
+        <div><span>스테이지</span><strong id="stage">1 / 3</strong></div>
+        <div><span>점수</span><strong id="score">0</strong></div>
+        <div><span>남은 시간</span><strong id="time">30s</strong></div>
+      </div>
+      <div class="mission">
+        <p id="mission-text">시작을 누르면 미션이 표시됩니다.</p>
+        <div id="options" class="options"></div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn primary" id="start-game">게임 시작</button>
+        <button type="button" class="btn" id="reset-game">초기화</button>
+      </div>
+      <p id="game-msg" class="msg"></p>
+    </section>
   </main>
 
+  <script src="/app.js"></script>
 </body>
 </html>
