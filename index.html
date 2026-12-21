@@ -1,78 +1,61 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8">
-
-  <meta name="viewport"
-        content="width=device-width, initial-scale=1">
-
-  <title>생각의 레이스 · 근로기준법</title>
-
-  <link rel="stylesheet" href="./style.css">
-  <script defer src="./script.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Social Yunmilu</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
-
 <body>
-
-  <main>
-
-    <header>
-      <strong>🏁 근로기준법</strong>
-
-      <a href="https://labor-class-rally.catbird1212.chatgpt.site/teacher">
-        교사 수업방 ↗
-      </a>
-    </header>
-
-    <h1>생각의 레이스</h1>
-
-    <form
-      method="get"
-      action="https://labor-class-rally.catbird1212.chatgpt.site/game"
-    >
-
-      <label for="code">
-        선생님이 알려 준 수업 코드 6자리
-      </label>
-
-      <input
-        id="code"
-        name="code"
-        type="text"
-        inputmode="numeric"
-        pattern="[0-9]{6}"
-        maxlength="6"
-        placeholder="000000"
-        autocomplete="off"
-        required
-      >
-
-      <button>
-        3D 레이스 참여하기
-      </button>
-
-      <button
-        class="sub"
-        formaction="https://labor-class-rally.catbird1212.chatgpt.site/light"
-      >
-        퀴즈로만 참여하기
-      </button>
-
-    </form>
-
-    <nav>
-
-      <a href="https://labor-class-rally.catbird1212.chatgpt.site/game?practice=8d2b9a35-437a-4c5b-b932-74888ef322cd">
-        코드 없이 청소년 노동권 레이스 연습 →
-      </a>
-
-      <a href="https://labor-class-rally.catbird1212.chatgpt.site/practice">
-        다른 연습 단원 보기
-      </a>
-
+  <header class="header">
+    <h1 class="logo" data-target="home">Social Yunmilu</h1>
+    <nav class="nav">
+      <button type="button" class="nav-btn" data-target="staff">교직원용</button>
+      <button type="button" class="nav-btn primary" data-target="game">게임시작</button>
     </nav>
+  </header>
 
+  <main class="container">
+    <!-- 메인 -->
+    <section id="view-home" class="view active">
+      <h2>메인 화면</h2>
+      <p>교직원용 메뉴나 게임을 선택해 바로 시작하세요.</p>
+      <div class="actions">
+        <button type="button" class="btn" data-target="staff">교직원용</button>
+        <button type="button" class="btn primary" data-target="game">게임시작</button>
+      </div>
+    </section>
+
+    <!-- 교직원용 -->
+    <section id="view-staff" class="view">
+      <h2>교직원용</h2>
+      <p>공지나 전달사항을 적어두는 기본 보드입니다.</p>
+      <form id="notice-form" class="notice-form">
+        <input id="notice-input" type="text" placeholder="공지 또는 메모 입력" required />
+        <button type="submit" class="btn primary">추가</button>
+      </form>
+      <ul id="notice-list" class="notice-list"></ul>
+      <button type="button" class="btn back-btn" data-target="home">메인으로</button>
+    </section>
+
+    <!-- 게임 -->
+    <section id="view-game" class="view">
+      <h2>미니게임</h2>
+      <p>제한 시간 10초 동안 버튼을 최대한 많이 눌러보세요.</p>
+      <div class="game-stats">
+        <span>점수: <strong id="score">0</strong></span>
+        <span>남은 시간: <strong id="time-left">10.0</strong>s</span>
+        <span>최고 기록: <strong id="best-score">0</strong></span>
+      </div>
+      <div class="actions">
+        <button type="button" id="start-game-btn" class="btn primary">게임 시작</button>
+        <button type="button" id="tap-btn" class="btn" disabled>누르기!</button>
+      </div>
+      <p id="game-status" class="status-text"></p>
+      <button type="button" class="btn back-btn" data-target="home">메인으로</button>
+    </section>
   </main>
 
+  <script src="app.js"></script>
 </body>
 </html>
