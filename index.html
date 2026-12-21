@@ -1,75 +1,78 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
+
   <meta name="viewport"
-        content="width=device-width, initial-scale=1.0">
+        content="width=device-width, initial-scale=1">
+
   <title>생각의 레이스 · 근로기준법</title>
-  <link rel="stylesheet" href="style.css">
+
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./script.js"></script>
 </head>
 
 <body>
 
-  <header>
-    <strong>🏁 생각의 레이스</strong>
-    <a id="teacher">교사 수업방 ↗</a>
-  </header>
-
   <main>
-    <div class="hero">
 
-      <section class="art">
-        <small>실시간 퀴즈 레이스</small>
-        <h1>생각의 레이스</h1>
+    <header>
+      <strong>🏁 근로기준법</strong>
 
-        <div class="cars">
-          <img id="car1" alt="">
-          <img id="car2" alt="">
-          <img id="car3" alt="">
-        </div>
-      </section>
+      <a href="https://labor-class-rally.catbird1212.chatgpt.site/teacher">
+        교사 수업방 ↗
+      </a>
+    </header>
 
-      <section class="panel">
-        <small>실시간 수업 · 개인전</small>
-        <h2>우리 반 레이스에 참여하기</h2>
+    <h1>생각의 레이스</h1>
 
-        <form id="joinForm">
-          <label for="code">수업 코드</label>
+    <form
+      method="get"
+      action="https://labor-class-rally.catbird1212.chatgpt.site/game"
+    >
 
-          <input
-            id="code"
-            type="text"
-            inputmode="numeric"
-            maxlength="6"
-            pattern="[0-9]{6}"
-            placeholder="000000"
-            required
-          >
+      <label for="code">
+        선생님이 알려 준 수업 코드 6자리
+      </label>
 
-          <button type="submit">
-            수업 찾기 →
-          </button>
-        </form>
+      <input
+        id="code"
+        name="code"
+        type="text"
+        inputmode="numeric"
+        pattern="[0-9]{6}"
+        maxlength="6"
+        placeholder="000000"
+        autocomplete="off"
+        required
+      >
 
-        <p>
-          선생님이 알려 주신 숫자 6자리를 입력하세요.
-          태블릿은 가로로 돌려 주세요.
-        </p>
+      <button>
+        3D 레이스 참여하기
+      </button>
 
-        <div class="links">
-          <a id="practice">혼자 연습하기</a>
-          <a id="light">퀴즈로만 참여 ↗</a>
-        </div>
-      </section>
+      <button
+        class="sub"
+        formaction="https://labor-class-rally.catbird1212.chatgpt.site/light"
+      >
+        퀴즈로만 참여하기
+      </button>
 
-    </div>
+    </form>
+
+    <nav>
+
+      <a href="https://labor-class-rally.catbird1212.chatgpt.site/game?practice=8d2b9a35-437a-4c5b-b932-74888ef322cd">
+        코드 없이 청소년 노동권 레이스 연습 →
+      </a>
+
+      <a href="https://labor-class-rally.catbird1212.chatgpt.site/practice">
+        다른 연습 단원 보기
+      </a>
+
+    </nav>
+
   </main>
-
-  <footer>
-    생각의 레이스　/　교실 퀴즈
-  </footer>
-
-  <script src="script.js"></script>
 
 </body>
 </html>
