@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>생각의 레이스 · 실시간 수업</title>
+  <link rel="stylesheet" href="/index.css">
+</head>
+<body>
+
+<header>
+  <a href="/"><i></i>생각의 레이스</a>
+  <a href="/teacher" id="teacher">교사 수업방 ↗</a>
+</header>
+
+<main id="app"></main>
+
+<footer>
+  <span>생각의 레이스　/　교실 퀴즈</span>
+</footer>
+
+<script src="/index.js"></script>
+<link rel="stylesheet" href="/index-02.css">
+
+<dialog id="studentRanks" aria-labelledby="srTitle">
+  <div class="srTop">
+    <strong id="srTitle">우리 반 전체 순위</strong>
+    <button class="roomRanks" id="srClose" type="button">
+      닫기
+    </button>
+  </div>
+  <div id="srMine" role="status"></div>
+  <div id="srRows" tabindex="0"></div>
+  <div class="srFoot" id="srNote"></div>
+</dialog>
+
+<script src="/index-02.js"></script>
+
+</body>
+</html>
