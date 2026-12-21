@@ -1,40 +1,21 @@
-const BASE_URL =
-  "https://labor-class-rally.catbird1212.chatgpt.site";
+const code = document.getElementById("code");
 
-const $ = (id) => document.getElementById(id);
+// 수업 코드 숫자 6자리 제한
+code.addEventListener("input", () => {
 
-// 자동차 이미지
-$("car1").src = `${BASE_URL}/k1.png`;
-$("car2").src = `${BASE_URL}/k0.png`;
-$("car3").src = `${BASE_URL}/k2.png`;
-
-// 교사 수업방
-$("teacher").href = `${BASE_URL}/teacher`;
-
-// 혼자 연습하기
-$("practice").href = `${BASE_URL}/practice`;
-
-// 퀴즈 모드
-$("light").href = `${BASE_URL}/light`;
-
-// 숫자만 입력
-$("code").addEventListener("input", (event) => {
-  event.target.value = event.target.value
+  code.value = code.value
     .replace(/[^0-9]/g, "")
     .slice(0, 6);
+
 });
 
-// 수업 참여
-$("joinForm").addEventListener("submit", (event) => {
-  event.preventDefault();
+// URL에 수업 코드가 있으면 자동 입력
+const savedCode = new URLSearchParams(
+  location.search
+).get("code");
 
-  const code = $("code").value.trim();
+if (/^[0-9]{6}$/.test(savedCode)) {
 
-  if (!/^\d{6}$/.test(code)) {
-    alert("수업 코드 6자리를 입력하세요.");
-    return;
-  }
+  code.value = savedCode;
 
-  window.location.href =
-    `${BASE_URL}/?code=${encodeURIComponent(code)}`;
-});
+}
