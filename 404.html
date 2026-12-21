@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>노동 수업 랠리 (Labor Class Rally)</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="badge">RALLY</span>
+      <h1>노동 수업 랠리</h1>
+    </div>
+    <nav class="nav-actions">
+      <button id="btn-student" class="btn ghost" type="button">학생 화면</button>
+      <button id="btn-teacher" class="btn ghost" type="button">교사 화면</button>
+      <select id="theme-select" aria-label="테마 선택">
+        <option value="system">시스템</option>
+        <option value="light">라이트</option>
+        <option value="dark">다크</option>
+      </select>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- 학생용 랠리 뷰 -->
+    <section id="student-view" class="card">
+      <div class="section-head">
+        <div>
+          <h2>미션 체크리스트</h2>
+          <p class="muted">수업 중 탐구한 노동 권리·사례 미션을 완료하고 제출하세요.</p>
+        </div>
+        <div class="progress-box">
+          <span id="progress-text">0 / 0 완료</span>
+          <div class="progress-bar"><div id="progress-fill"></div></div>
+        </div>
+      </div>
+
+      <form id="student-form" class="student-meta">
+        <label>
+          학번·이름
+          <input id="student-name" type="text" placeholder="예: 20312 홍길동" required />
+        </label>
+        <label>
+          모둠
+          <input id="student-team" type="text" placeholder="예: 3모둠" required />
+        </label>
+      </form>
+
+      <div id="mission-list" class="mission-list"></div>
+
+      <div class="actions">
+        <button id="submit-rally" class="btn primary" type="button">제출 기록 저장</button>
+        <span id="student-status" class="status-msg"></span>
+      </div>
+    </section>
+
+    <!-- 교사용 뷰 (/teacher#165360) -->
+    <section id="teacher-view" class="card hidden">
+      <div id="teacher-lock" class="lock-box">
+        <h2>교사용 화면 잠금</h2>
+        <p class="muted">주소 뒤 <code>#165360</code> 코드가 일치해야 열립니다.</p>
+        <div class="inline-form">
+          <input id="teacher-code-input" type="password" placeholder="접근 코드 입력 (예: 165360)" />
+          <button id="teacher-unlock-btn" class="btn primary" type="button">확인</button>
+        </div>
+        <p id="lock-error" class="error-msg"></p>
+      </div>
+
+      <div id="teacher-panel" class="hidden">
+        <div class="section-head">
+          <div>
+            <h2>교사용 대시보드</h2>
+            <p class="muted">학생 제출 기록 관리 및 미션 구성</p>
+          </div>
+          <div class="inline-actions">
+            <button id="export-json" class="btn ghost" type="button">JSON 내보내기</button>
+            <button id="reset-records" class="btn danger" type="button">기록 초기화</button>
+          </div>
+        </div>
+
+        <form id="add-mission-form" class="inline-form">
+          <input id="new-mission-title" type="text" placeholder="새 미션 제목" required />
+          <input id="new-mission-desc" type="text" placeholder="미션 설명" required />
+          <button class="btn primary" type="submit">미션 추가</button>
+        </form>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>제출 시각</th>
+                <th>학번·이름</th>
+                <th>모둠</th>
+                <th>달성도</th>
+              </tr>
+            </thead>
+            <tbody id="submissions-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
