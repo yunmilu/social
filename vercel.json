@@ -1,0 +1,7 @@
+{
+  "rewrites": [
+    { "source": "/teacher", "destination": "/index.html" },
+    { "source": "/game", "destination": "/index.html" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
