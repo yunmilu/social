@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1">
+
+  <title>생각의 레이스 | 교사용</title>
+
+  <link rel="stylesheet" href="./teacher.css">
+  <script defer src="./teacher.js"></script>
+</head>
+
+<body>
+
+  <main>
+
+    <a href="./index.html">
+      ← 학생 화면
+    </a>
+
+    <h1>🏁 교사 수업방</h1>
+
+    <section>
+
+      <h2>1. 수업 개설 및 관리</h2>
+
+      <p>
+        새 탭에서 로그인한 뒤 단원을 선택하고
+        수업을 만들어 주세요.
+      </p>
+
+      <a
+        class="btn"
+        target="_blank"
+        rel="noopener"
+        href="https://labor-class-rally.catbird1212.chatgpt.site/teacher"
+      >
+        교사 관리 화면 열기 ↗
+      </a>
+
+    </section>
+
+    <section>
+
+      <h2>2. 학생 초대</h2>
+
+      <label for="code">
+        발급받은 수업 코드 6자리
+      </label>
+
+      <input
+        id="code"
+        inputmode="numeric"
+        maxlength="6"
+        placeholder="000000"
+        autocomplete="off"
+      >
+
+      <input
+        id="url"
+        readonly
+        aria-label="학생 참여 주소"
+      >
+
+      <button id="copy" disabled>
+        학생 참여 링크 복사
+      </button>
+
+      <p id="status" role="status"></p>
+
+      <a
+        id="preview"
+        target="_blank"
+        rel="noopener"
+        hidden
+      >
+        학생 화면 미리보기 ↗
+      </a>
+
+    </section>
+
+  </main>
+
+</body>
+</html>
