@@ -134,3 +134,43 @@ textarea{resize:vertical;min-height:64px}
   .code{font-size:2.6rem}
   .qtext{font-size:1.2rem}
 }
+
+
+/* ===== 레이스 트랙 (새 디자인) ===== */
+.race{display:flex;flex-direction:column;gap:8px}
+.rlane{display:grid;grid-template-columns:24px 1fr 54px;gap:8px;align-items:center}
+.rlane .rk{font-weight:800;color:var(--muted);text-align:center;font-size:.85rem}
+.rlane .sc{text-align:right;font-weight:800;font-size:.9rem}
+.road{position:relative;height:42px;border-radius:10px;overflow:hidden;background:linear-gradient(#3b4358,#2c3345)}
+.road::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;transform:translateY(-50%);
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 14px,transparent 14px 30px)}
+.road .start{position:absolute;left:4%;top:0;bottom:0;width:3px;background:#fff;opacity:.8}
+.road .finish{position:absolute;right:0;top:0;bottom:0;width:22px;
+  background:repeating-conic-gradient(#fff 0 25%,#222 0 50%) 0 0/11px 11px}
+.racer{position:absolute;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:6px;z-index:2;
+  transition:left 1.6s cubic-bezier(.2,.8,.2,1)}
+.racer.left{transform:translate(-100%,-50%);flex-direction:row-reverse}
+.racer .bub{position:relative;width:30px;height:30px;border-radius:50%;background:var(--c);color:#fff;font-weight:800;
+  font-size:.85rem;display:grid;place-items:center;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.racer .crown{position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:14px;line-height:1}
+.racer .tag{font-size:.72rem;font-weight:700;color:#fff;background:rgba(0,0,0,.5);padding:1px 7px;border-radius:999px;
+  white-space:nowrap;max-width:90px;overflow:hidden;text-overflow:ellipsis}
+.rlane.me .road{outline:2px solid #ffd43b}
+@media(max-width:480px){.rlane{grid-template-columns:20px 1fr 46px;gap:6px}.road{height:38px}.racer .tag{max-width:60px}}
+
+
+/* ===== 카트(캐릭터) ===== */
+.kimg{width:36px;height:36px;border-radius:50%;object-fit:cover;background:#fff;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.2);flex:none}
+.kimg.sm{width:30px;height:30px}
+.kimg.hero{width:96px;height:96px;margin:0 auto 6px;display:block}
+.kimg.pod-img{width:56px;height:56px;margin:0 auto 4px;display:block}
+.kart-pick{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.kart-opt{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border:2px solid var(--line);border-radius:14px;
+  background:#fff;cursor:pointer;width:92px;font-weight:700;font-size:.85rem;transition:transform .1s}
+.kart-opt img{width:64px;height:64px;border-radius:50%;object-fit:cover}
+.kart-opt.on{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent);transform:translateY(-2px)}
+.road{height:52px}
+.racer .bub{width:44px;height:44px;background:#fff;border:3px solid #fff}
+.racer .bub .kimg-fill{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.racer .crown{top:-18px}
+@media(max-width:480px){.road{height:44px}.racer .bub{width:36px;height:36px}.kart-opt{width:84px}}
