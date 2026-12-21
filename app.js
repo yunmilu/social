@@ -1,61 +1,123 @@
-const $ = id => document.getElementById(id);
-const app = $('app');
-const path = location.pathname.replace(/\/$/, '');
 
-let offset = 0;
+let students = JSON.parse(
+  localStorage.getItem("raceStudents") || "[]"
+);
 
-async function api(url, body, key) {
-  const r = await fetch('/api/rally/' + url, {
-    method: body ? 'POST' : 'GET',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: key ? 'Bearer ' + key : ''
-    },
-    body: body ? JSON.stringify(body) : undefined,
-    cache: 'no-store',
-    signal: typeof AbortSignal.timeout === 'function'
-      ? AbortSignal.timeout(12000)
-      : undefined
+function save() {
+  localStorage.setItem(
+    "raceStudents",
+    JSON.stringify(students)
+  );
+}
+
+function addStudent() {
+  const input = document.getElementById("studentName");
+  const name = input.value.trim();
+
+  if (!name) {
+    alert("학생 이름을 입력하세요.");
+    return;
+  }
+
+  students.push({
+    id: Date.now(),
+    name,
+    score: 0
   });
 
-  const d = await r.json();
-
-  if (r.status === 401 && path === '/teacher') {
-    sessionStorage.removeItem('classUnlock');
-    location.reload();
-  }
-
-  if (!r.ok) {
-    throw Object.assign(
-      Error(d.error || '연결을 확인해 주세요.'),
-      { status: r.status }
-    );
-  }
-
-  offset = d.serverNow - Date.now();
-
-  return d;
+  input.value = "";
+  save();
+  render();
 }
 
-function error(e) {
-  if ($('error')) {
-    $('error').textContent = e.message || String(e);
+function addScore() {
+  const id = Number(
+    document.getElementById("studentSelect").value
+  );
+
+  const points = Number(
+    document.getElementById("scoreInput").value
+  );
+
+  const student = students.find(s => s.id === id);
+
+  if (!student || !Number.isFinite(points) || points <= 0) {
+    alert("학생과 올바른 점수를 선택하세요.");
+    return;
   }
+
+  student.score += points;
+
+  document.getElementById("scoreInput").value = "";
+
+  save();
+  render();
 }
 
-function submit(fn) {
-  $('form').onsubmit = async e => {
-    e.preventDefault();
+function deleteStudent(id) {
+  if (!confirm("이 학생을 삭제할까요?")) return;
 
-    const b = e.target.querySelector('button');
-    b.disabled = true;
-
-    try {
-      await fn(Object.fromEntries(new FormData(e.target)));
-    } catch (e) {
-      error(e);
-    } finally {
-      b.disabled = false;
-    }
-  };
+  students = students.filter(s => s.id !== id);
+  save();
+  render();
 }
+
+function showPage(page) {
+  document.getElementById("teacher").hidden =
+    page !== "teacher";
+
+  document.getElementById("ranking").hidden =
+    page !== "ranking";
+
+  render();
+}
+
+function render() {
+  const list = document.getElementById("studentList");
+  const select = document.getElementById("studentSelect");
+  const ranking = document.getElementById("rankingList");
+
+  list.innerHTML = "";
+  select.innerHTML = "";
+  ranking.innerHTML = "";
+
+  students.forEach(student => {
+    const item = document.createElement("div");
+    item.className = "student";
+
+    const name = document.createElement("span");
+    name.textContent =
+      `${student.name} · ${student.score}점`;
+
+    const remove = document.createElement("button");
+    remove.textContent = "삭제";
+    remove.onclick = () => deleteStudent(student.id);
+
+    item.append(name, remove);
+    list.appendChild(item);
+
+    const option = document.createElement("option");
+    option.value = student.id;
+    option.textContent = student.name;
+    select.appendChild(option);
+  });
+
+  [...students]
+    .sort((a, b) => b.score - a.score)
+    .forEach((student, index) => {
+      const item = document.createElement("div");
+      item.className = "rank";
+
+      const name = document.createElement("span");
+      name.textContent =
+        `${index + 1}위  ${student.name}`;
+
+      const score = document.createElement("strong");
+      score.textContent = `${student.score}점`;
+
+      item.append(name, score);
+      ranking.appendChild(item);
+    });
+}
+
+render();
