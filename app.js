@@ -2,13 +2,14 @@
 /* ==========================================================================
    생각의 레이스 · 실시간 수업  —  단일 링크 통합 버전
    - 한 주소에서 [홈 → 교사/학생 선택 → 로비 → 게임 → 결과] 가 모두 동작합니다.
-   - 실시간 동기화: Firebase Realtime Database(REST) 사용. 아래 DB_URL 에 주소를 넣으세요.
-     비워 두면 "로컬 모드"(같은 브라우저 탭끼리만 연결)로 동작해서 혼자 테스트할 수 있어요.
+   - 실시간 동기화: Vercel 서버리스 함수(/api/room) + Upstash Redis 를 사용합니다.
+     CONFIG.MODE 를 'local' 로 바꾸면 같은 브라우저 탭끼리만 연결돼서 혼자 테스트할 수 있어요.
    ========================================================================== */
 
 const CONFIG = {
-  DB_URL: '',          // 예: 'https://my-class-default-rtdb.asia-southeast1.firebasedatabase.app'
-  POLL_MS: 1000,       // 서버 확인 주기(ms)
+  MODE: 'api',         // 'api' = 실제 수업용(Vercel /api/room 사용), 'local' = 혼자 테스트용
+  API_URL: '/api/room',
+  POLL_MS: 1500,       // 서버 확인 주기(ms)
   DEFAULT_LIMIT: 20,   // 문제당 제한 시간(초)
 };
 
@@ -63,20 +64,7 @@ function setPath(obj, path, val) {
   else o[ks[ks.length - 1]] = val;
 }
 
-const Store = CONFIG.DB_URL ? {
-  mode: 'online',
-  async get(room) {
-    const r = await fetch(`${CONFIG.DB_URL}/rooms/${room}.json`, { cache: 'no-store' });
-    if (!r.ok) throw new Error('network');
-    return r.json();
-  },
-  async set(room, obj) {
-    await fetch(`${CONFIG.DB_URL}/rooms/${room}.json`, { method: 'PUT', body: JSON.stringify(obj) });
-  },
-  async patch(room, obj) {
-    await fetch(`${CONFIG.DB_URL}/rooms/${room}.json`, { method: 'PATCH', body: JSON.stringify(obj) });
-  },
-} : {
+const Store = CONFIG.MODE === 'local' ? {
   mode: 'local',
   async get(room) { const s = localStorage.getItem('rally:room:' + room); return s ? JSON.parse(s) : null; },
   async set(room, obj) { localStorage.setItem('rally:room:' + room, JSON.stringify(obj)); },
@@ -85,6 +73,26 @@ const Store = CONFIG.DB_URL ? {
     for (const [k, v] of Object.entries(obj)) setPath(cur, k, v);
     await this.set(room, cur);
   },
+  async del(room) { localStorage.removeItem('rally:room:' + room); },
+  async checkPin(room, pin) { const r = await this.get(room); return !!r && String(r.pin) === String(pin); },
+} : {
+  mode: 'online',
+  async call(method, body, query = '') {
+    const r = await fetch(CONFIG.API_URL + query, {
+      method, cache: 'no-store',
+      headers: { 'Content-Type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    let j = null;
+    try { j = await r.json(); } catch (e) {}
+    if (!r.ok) throw new Error((j && j.error) || ('서버 오류 ' + r.status));
+    return j;
+  },
+  async get(room) { return (await this.call('GET', null, `?room=${room}`)).data; },
+  async set(room, obj) { await this.call('POST', { room, op: 'set', data: obj }); },
+  async patch(room, obj) { await this.call('POST', { room, op: 'patch', data: obj }); },
+  async del(room) { await this.call('POST', { room, op: 'del' }); },
+  async checkPin(room, pin) { return (await this.call('POST', { room, op: 'login', pin })).ok; },
 };
 
 /* ---------- 상태 ---------- */
@@ -189,7 +197,7 @@ async function teacherLogin(code, pin) {
   if (!/^\d{4}$/.test(code)) return setErr('방 코드는 숫자 4자리예요.');
   const r = await Store.get(code);
   if (!r) return setErr('그런 방이 없어요.');
-  if (String(r.pin) !== String(pin)) return setErr('교사 PIN이 달라요.');
+  if (!(await Store.checkPin(code, pin))) return setErr('교사 PIN이 달라요.');
   enterRoom({ role: 'teacher', room: code, id: 'teacher', name: '교사' });
 }
 
@@ -229,8 +237,7 @@ async function resetGame() {
 
 async function closeRoom() {
   if (!confirm('방을 닫을까요? 학생들은 접속이 끊겨요.')) return;
-  if (Store.mode === 'online') await fetch(`${CONFIG.DB_URL}/rooms/${S.session.room}.json`, { method: 'DELETE' });
-  else localStorage.removeItem('rally:room:' + S.session.room);
+  await Store.del(S.session.room);
   leaveRoom();
 }
 
@@ -331,7 +338,7 @@ function viewHome() {
   return h('div', {},
     h('h1', {}, '생각의 레이스'),
     h('p', { class: 'sub' }, '교실 퀴즈 · 빠르고 정확하게 답하고, 우리 반 레이스에서 1등을 노려보세요!'),
-    Store.mode === 'local' ? h('div', { class: 'card hint' }, '⚠️ 로컬 테스트 모드예요. 같은 브라우저의 다른 탭끼리만 연결됩니다. 실제 수업에서는 app.js 맨 위 CONFIG.DB_URL 에 서버 주소를 넣어 주세요.') : null,
+    Store.mode === 'local' ? h('div', { class: 'card hint' }, '⚠️ 로컬 테스트 모드예요. 같은 브라우저의 다른 탭끼리만 연결됩니다. 실제 수업에서는 app.js 맨 위 CONFIG.MODE 를 api 로 바꿔 주세요.') : null,
     h('div', { class: 'grid2' },
       h('div', { class: 'card' },
         h('h2', {}, '🙋 학생으로 입장'),
@@ -578,6 +585,12 @@ function viewStudent() {
     h('div', { class: 'card' }, h('h3', {}, '전체 순위'), rankingList(r, id)),
   );
 }
+
+/* ---------- 오류 알림 ---------- */
+window.addEventListener('unhandledrejection', e => {
+  const m = (e.reason && e.reason.message) || '';
+  toast('⚠️ ' + (m || '서버와 연결하지 못했어요'));
+});
 
 /* ---------- 시작 ---------- */
 (function init() {
