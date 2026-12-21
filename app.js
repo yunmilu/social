@@ -8,8 +8,8 @@
 
 const CONFIG = {
   MODE: 'supabase',    // 'supabase' = 실제 수업용, 'local' = 혼자 테스트용
-  SUPABASE_URL: '',    // 예: 'https://abcdefgh.supabase.co'
-  SUPABASE_KEY: '',    // Project Settings > API 의 anon(public) 키 또는 publishable 키
+  SUPABASE_URL: 'https://bjovtcbpecqiseyggiwh.supabase.co',    // 예: 'https://abcdefgh.supabase.co'
+  SUPABASE_KEY: 'sb_publishable_kp6sDgxCsMaCrof8JbfauA_vJHrtXgZ',    // Project Settings > API 의 anon(public) 키 또는 publishable 키
   POLL_MS: 1500,       // 서버 확인 주기(ms)
   DEFAULT_LIMIT: 20,   // 문제당 제한 시간(초)
 };
