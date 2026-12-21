@@ -1,0 +1,105 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(
+      ellipse at 30% 32%,
+      #173466 0,
+      transparent 55%
+    ),
+    #080f23;
+  color: #f7fbff;
+  font: 16px/1.5 system-ui, sans-serif;
+  min-height: 100svh;
+  word-break: keep-all;
+}
+
+header, main, footer {
+  width: min(1100px, 92%);
+  margin: auto;
+}
+
+header, footer, .row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+header {
+  height: 86px;
+  border-bottom: 1px solid #ffffff25;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  font-weight: 750;
+}
+
+a:hover {
+  color: #66ffe3;
+}
+
+main {
+  padding: 32px 0;
+}
+
+.hero {
+  min-height: calc(100svh - 218px);
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  align-items: center;
+  gap: 5%;
+}
+
+h1 {
+  font-size: clamp(42px, 6.6vw, 82px);
+  letter-spacing: -.085em;
+  line-height: 1.1;
+  transform: skew(-8deg);
+  text-shadow: 0 6px #2362d7;
+  margin: 18px 0 30px;
+  font-weight: 1000;
+}
+
+.panel {
+  background: linear-gradient(130deg, #1a2b50, #0e1933);
+  border: 1px solid #45577c;
+  border-radius: 24px;
+  padding: clamp(20px, 3.3vw, 40px);
+  box-shadow: 0 20px 48px #0003;
+}
+
+input, button, .btn {
+  font: inherit;
+  font-weight: 800;
+  border-radius: 13px;
+  padding: 14px 18px;
+  border: 1px solid #50638a;
+  color: white;
+  background: #23385f;
+  cursor: pointer;
+  text-align: center;
+  min-height: 50px;
+}
+
+input {
+  width: 100%;
+  background: #080f23;
+  margin: 8px 0 14px;
+  font-size: 20px;
+}
+
+form button, .primary {
+  display: block;
+  background: #55f4cf;
+  color: #051c2d;
+  border: 0;
+  width: 100%;
+  font-size: 18px;
+}
