@@ -1,5 +1,4 @@
 'use strict';
-
 const CONFIG = {
   MODE: 'supabase',    // 'supabase' = 실제 수업용, 'local' = 혼자 테스트용
   SUPABASE_URL: 'https://bjovtcbpecqiseyggiwh.supabase.co',    // 예: 'https://abcdefgh.supabase.co'
@@ -164,7 +163,7 @@ function normalize(r) {
 }
 
 const rankList = room => Object.entries(room.players || {})
-  .map(([id, p]) => ({ id, name: p.name || '이름없음', score: p.score || 0, last: p.last || 0 }))
+  .map(([id, p]) => ({ id, name: p.name || '이름없음', score: p.score || 0, last: p.last || 0, kart: p.kart }))
   .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, 'ko'));
 
 /* ---------- 폴링 ---------- */
@@ -284,15 +283,15 @@ async function closeRoom() {
 }
 
 /* ---------- 학생 동작 ---------- */
-async function studentJoin(code, name) {
+async function studentJoin(code, name, kart) {
   name = name.trim();
   if (!/^\d{4}$/.test(code)) return setErr('방 코드는 숫자 4자리예요.');
   if (!name) return setErr('이름을 입력해 주세요.');
   const r = await Store.get(code);
   if (!r) return setErr('그런 방이 없어요. 코드를 다시 확인해 주세요.');
   const id = rid();
-  await Store.patch(code, { [`players/${id}`]: { name: name.slice(0, 12), score: 0, last: 0, joined: Date.now() } });
-  enterRoom({ role: 'student', room: code, id, name });
+  await Store.patch(code, { [`players/${id}`]: { name: name.slice(0, 12), score: 0, last: 0, kart: Number(kart) || 0, joined: Date.now() } });
+  enterRoom({ role: 'student', room: code, id, name, kart: Number(kart) || 0 });
 }
 
 async function submitAnswer(c) {
@@ -394,6 +393,10 @@ function viewHome() {
   const tcode = h('input', { type: 'text', inputmode: 'numeric', maxlength: 4, placeholder: '방 코드' });
   const tpin = h('input', { type: 'password', inputmode: 'numeric', maxlength: 4, placeholder: '교사 PIN' });
   setTimeout(checkServer, 0);
+  let pickedKart = Number(localStorage.getItem('rally:kart')) || 0;
+  const pickWrap = h('div', {});
+  const drawPick = () => pickWrap.replaceChildren(kartPicker(pickedKart, k => { pickedKart = k; localStorage.setItem('rally:kart', k); drawPick(); }));
+  drawPick();
 
   return h('div', {},
     h('h1', {}, '생각의 레이스'),
@@ -404,7 +407,8 @@ function viewHome() {
         h('h2', {}, '🙋 학생으로 입장'),
         h('label', {}, '방 코드'), code,
         h('label', {}, '이름'), name,
-        h('div', { style: 'margin-top:16px' }, h('button', { class: 'btn block big', onclick: guard(() => studentJoin(code.value, name.value)) }, '입장하기')),
+        h('label', {}, '내 카트 고르기'), pickWrap,
+        h('div', { style: 'margin-top:12px' }, h('button', { class: 'btn block big', onclick: guard(() => studentJoin(code.value, name.value, pickedKart)) }, '입장하기')),
       ),
       h('div', { class: 'card' },
         h('h2', {}, '👩‍🏫 교사'),
@@ -465,26 +469,54 @@ function viewEdit() {
   );
 }
 
+/* ----- 카트(캐릭터) ----- */
+const KARTS = [
+  { name: '민트', src: 'kart-mint.png', color: '#1fd1c0' },
+  { name: '핑크', src: 'kart-pink.png', color: '#ff5fa2' },
+  { name: '오렌지', src: 'kart-orange.png', color: '#ff9f1a' },
+];
+const kartOf = p => KARTS[Number(p.kart)] || KARTS[[...String(p.id || '')].reduce((n, c) => n + c.charCodeAt(0), 0) % KARTS.length];
+const kartImg = (p, cls = 'kimg') => h('img', { class: cls, src: kartOf(p).src, alt: '', draggable: 'false' });
+function kartPicker(current, onPick) {
+  return h('div', { class: 'kart-pick' }, KARTS.map((k, i) => h('button', {
+    type: 'button', class: 'kart-opt' + (Number(current) === i ? ' on' : ''), style: `--c:${k.color}`, onclick: () => onPick(i),
+  }, h('img', { src: k.src, alt: k.name, draggable: 'false' }), h('span', {}, k.name))));
+}
+async function changeKart(k) {
+  S.session.kart = k; saveSession();
+  await Store.patch(S.session.room, { [`players/${S.session.id}/kart`]: k });
+  await poll();
+}
+
 /* ----- 공통: 레이스 트랙 ----- */
-function raceTrack(room, meId, limitRows = 8) {
+const RACE_COLORS = ['#e03131', '#1c7ed6', '#f08c00', '#2f9e44', '#9c36b5', '#0c8599', '#d6336c', '#5c940d'];
+const colorOf = id => RACE_COLORS[[...String(id)].reduce((n, c) => n + c.charCodeAt(0), 0) % RACE_COLORS.length];
+
+// animate=true 이면 이번 문제에서 얻은 점수만큼 "출발 위치 → 새 위치"로 달려가는 애니메이션을 보여줘요.
+function raceTrack(room, meId, { animate = false, limitRows = 10 } = {}) {
   const all = rankList(room);
   const maxScore = Math.max(1, room.questions.length * 1000);
+  const posOf = sc => 4 + Math.min(1, Math.max(0, sc) / maxScore) * 84;
   let rows = all.slice(0, limitRows);
   const me = all.find(p => p.id === meId);
   if (me && !rows.includes(me)) rows = [...rows.slice(0, limitRows - 1), me];
-  return h('div', { class: 'track' }, rows.map(p => {
-    const pct = Math.min(100, p.score / maxScore * 100);
-    return h('div', { class: 'lane' + (p.id === meId ? ' me' : '') },
+
+  const lanes = rows.map(p => {
+    const target = posOf(p.score);
+    const from = animate ? posOf(p.score - p.last) : target;
+    const isLeader = p.score > 0 && all[0].id === p.id;
+    const racer = h('div', { class: 'racer' + (target > 58 ? ' left' : ''), style: `left:${from}%;--c:${colorOf(p.id)}` },
+      h('span', { class: 'bub', style: `border-color:${kartOf(p).color}` }, isLeader ? h('span', { class: 'crown' }, '👑') : null, kartImg(p, 'kimg-fill')),
+      h('span', { class: 'tag' }, p.name),
+    );
+    if (animate && from !== target) requestAnimationFrame(() => requestAnimationFrame(() => { racer.style.left = target + '%'; }));
+    return h('div', { class: 'rlane' + (p.id === meId ? ' me' : '') },
       h('span', { class: 'rk' }, all.indexOf(p) + 1),
-      h('span', { class: 'nm' }, p.name),
-      h('div', { class: 'rail' },
-        h('div', { class: 'fill', style: `width:${pct}%` }),
-        h('span', { class: 'runner', style: `left:${Math.max(3, Math.min(94, pct))}%` }, '🏃'),
-        h('span', { class: 'finish' }, '🏁'),
-      ),
+      h('div', { class: 'road' }, h('div', { class: 'start' }), h('div', { class: 'finish' }), racer),
       h('span', { class: 'sc' }, p.score),
     );
-  }));
+  });
+  return h('div', { class: 'race' }, lanes, all.length > rows.length ? h('div', { class: 'hint center' }, `외 ${all.length - rows.length}명`) : null);
 }
 
 function rankingList(room, meId) {
@@ -492,6 +524,7 @@ function rankingList(room, meId) {
   if (!all.length) return h('p', { class: 'sub' }, '아직 참가자가 없어요.');
   return h('ol', { class: 'rank' }, all.map((p, i) => h('li', { class: p.id === meId ? 'me' : '' },
     h('span', { class: 'n' }, i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1),
+    kartImg(p, 'kimg sm'),
     h('span', { class: 'nm' }, p.name),
     h('span', { class: 'sc' }, p.score + '점'),
   )));
@@ -499,7 +532,7 @@ function rankingList(room, meId) {
 
 function podium(room) {
   const t = rankList(room).slice(0, 3);
-  const slot = (p, cls, medal) => p ? h('div', { class: 'pod ' + cls }, h('div', { class: 'medal' }, medal), h('div', { class: 'nm' }, p.name), h('div', { class: 'bar' }, p.score)) : h('div', { class: 'pod' });
+  const slot = (p, cls, medal) => p ? h('div', { class: 'pod ' + cls }, h('div', { class: 'medal' }, medal), kartImg(p, 'kimg pod-img'), h('div', { class: 'nm' }, p.name), h('div', { class: 'bar' }, p.score)) : h('div', { class: 'pod' });
   return h('div', { class: 'podium' }, slot(t[1], 'p2', '🥈'), slot(t[0], 'p1', '🥇'), slot(t[2], 'p3', '🥉'));
 }
 
@@ -548,8 +581,8 @@ function viewTeacher() {
         ),
       ),
       h('div', { class: 'card' },
-        h('h3', {}, `참가자 ${players.length}명`),
-        players.length ? h('div', { class: 'chips' }, players.map(p => h('span', { class: 'chip' }, p.name))) : h('p', { class: 'sub' }, '학생이 들어오길 기다리는 중…'),
+        h('h3', {}, `🏁 출발선 · 참가자 ${players.length}명`),
+        players.length ? raceTrack(r, null, { limitRows: 12 }) : h('p', { class: 'sub' }, '학생이 들어오길 기다리는 중…'),
       ),
       h('div', { class: 'row' },
         h('button', { class: 'btn big', disabled: !players.length, onclick: startGame }, `▶ 게임 시작 (문제 ${r.questions.length}개)`),
@@ -566,6 +599,7 @@ function viewTeacher() {
         h('strong', {}, `✍️ 응답 ${answered} / ${total}명`),
         h('button', { class: 'btn', onclick: reveal }, '정답 공개'),
       ),
+      h('div', { class: 'card' }, h('h3', {}, '🏁 레이스 현황'), raceTrack(r, null, { limitRows: 10 })),
     );
   }
 
@@ -575,7 +609,7 @@ function viewTeacher() {
     const last = r.qIndex + 1 >= r.questions.length;
     return h('div', {},
       questionBlock(r, { interactive: false, showAnswer: true, counts }),
-      h('div', { class: 'card' }, h('h3', {}, '🏃 레이스 현황'), raceTrack(r, null)),
+      h('div', { class: 'card' }, h('h3', {}, '🏎️ 이번 문제 결과 — 달려라!'), raceTrack(r, null, { animate: true, limitRows: 12 })),
       h('div', { class: 'row' },
         h('button', { class: 'btn big', onclick: nextQuestion }, last ? '🏁 최종 결과 보기' : '다음 문제 ▶'),
       ),
@@ -585,6 +619,7 @@ function viewTeacher() {
   // final
   return h('div', {},
     h('div', { class: 'card center' }, h('h1', {}, '🏁 최종 결과'), podium(r)),
+    h('div', { class: 'card' }, h('h3', {}, '🏁 최종 레이스'), raceTrack(r, null, { limitRows: 12 })),
     h('div', { class: 'card' }, h('h3', {}, '전체 순위'), rankingList(r, null)),
     h('div', { class: 'row' },
       h('button', { class: 'btn', onclick: resetGame }, '🔄 같은 문제로 다시 하기'),
@@ -598,7 +633,7 @@ function viewStudent() {
   const r = S.room, id = S.session.id;
   const me = r.players[id];
   if (!me) { // 교사가 초기화했거나 지워진 경우 자동 재등록
-    Store.patch(S.session.room, { [`players/${id}`]: { name: S.session.name, score: 0, last: 0, joined: Date.now() } });
+    Store.patch(S.session.room, { [`players/${id}`]: { name: S.session.name, score: 0, last: 0, kart: S.session.kart || 0, joined: Date.now() } });
     return h('div', { class: 'waiting' }, h('div', { class: 'spin' }, '🔄'), h('p', {}, '다시 연결하는 중…'));
   }
   const rk = rankList(r);
@@ -609,7 +644,9 @@ function viewStudent() {
       h('div', { class: 'spin' }, '🏃'),
       h('h2', {}, `${me.name}님, 입장 완료!`),
       h('p', { class: 'sub' }, '선생님이 게임을 시작할 때까지 잠시만 기다려 주세요.'),
-      h('div', { class: 'chips', style: 'justify-content:center' }, rk.map(p => h('span', { class: 'chip' }, p.name))),
+      h('h3', {}, '내 카트 바꾸기'),
+      kartPicker(me.kart, k => changeKart(k)),
+      raceTrack(r, id, { limitRows: 8 }),
     );
   }
 
@@ -618,6 +655,7 @@ function viewStudent() {
     return h('div', {},
       questionBlock(r, { interactive: chosen == null, myChoice: chosen }),
       chosen != null ? h('div', { class: 'card center' }, h('strong', {}, '✅ 제출 완료! 다른 친구들을 기다리는 중…')) : null,
+      h('div', { class: 'card' }, h('h3', {}, '🏁 레이스 현황'), raceTrack(r, id, { limitRows: 6 })),
     );
   }
 
@@ -627,11 +665,12 @@ function viewStudent() {
     const ok = a && Number(a.c) === q.a;
     return h('div', {},
       h('div', { class: 'card result ' + (ok ? 'ok' : 'bad') },
+        kartImg({ ...me, id }, 'kimg hero'),
         h('p', { class: 'big' }, ok ? '정답! 🎉' : a ? '아쉬워요 😢' : '시간 초과 ⏰'),
         ok ? h('p', { class: 'pts' }, `+${me.last}점`) : h('p', { class: 'sub' }, `정답: ${q.o[q.a]}`),
         h('p', {}, `현재 ${myRank}위 · ${me.score}점`),
       ),
-      h('div', { class: 'card' }, h('h3', {}, '🏃 레이스 현황'), raceTrack(r, id)),
+      h('div', { class: 'card' }, h('h3', {}, '🏎️ 달려라!'), raceTrack(r, id, { animate: true, limitRows: 8 })),
       h('p', { class: 'center sub' }, '선생님이 다음 문제로 넘길 때까지 기다려 주세요.'),
     );
   }
@@ -639,10 +678,12 @@ function viewStudent() {
   // final
   return h('div', {},
     h('div', { class: 'card center' },
+      kartImg({ ...me, id }, 'kimg hero'),
       h('h1', {}, '🏁 게임 종료!'),
       h('p', { class: 'pts' }, `나는 ${rk.length}명 중 ${myRank}위 · ${me.score}점`),
       podium(r),
     ),
+    h('div', { class: 'card' }, h('h3', {}, '🏁 최종 레이스'), raceTrack(r, id, { limitRows: 8 })),
     h('div', { class: 'card' }, h('h3', {}, '전체 순위'), rankingList(r, id)),
   );
 }
