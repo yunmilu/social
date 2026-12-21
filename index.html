@@ -1,41 +1,51 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport"
-        content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>생각의 레이스 · 실시간 수업</title>
-  <link rel="stylesheet" href="/index.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>생각의 레이스 | 실시간 수업</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <header>
+    <h1>🏁 생각의 레이스</h1>
+    <p>실시간 수업 · 교실 퀴즈</p>
+  </header>
 
-<header>
-  <a href="/"><i></i>생각의 레이스</a>
-  <a href="/teacher" id="teacher">교사 수업방 ↗</a>
-</header>
+  <nav>
+    <button onclick="showPage('teacher')">교사 수업방</button>
+    <button onclick="showPage('ranking')">우리 반 전체 순위</button>
+  </nav>
 
-<main id="app"></main>
+  <main>
+    <section id="teacher">
+      <h2>교사 수업방</h2>
+      <div class="panel">
+        <h3>학생 추가</h3>
+        <input id="studentName" placeholder="학생 이름 입력">
+        <button onclick="addStudent()">학생 등록</button>
+      </div>
 
-<footer>
-  <span>생각의 레이스　/　교실 퀴즈</span>
-</footer>
+      <div class="panel">
+        <h3>점수 관리</h3>
+        <select id="studentSelect"></select>
+        <input id="scoreInput" type="number" placeholder="추가 점수">
+        <button onclick="addScore()">점수 추가</button>
+      </div>
 
-<script src="/index.js"></script>
-<link rel="stylesheet" href="/index-02.css">
+      <div class="panel">
+        <h3>등록된 학생</h3>
+        <div id="studentList"></div>
+      </div>
+    </section>
 
-<dialog id="studentRanks" aria-labelledby="srTitle">
-  <div class="srTop">
-    <strong id="srTitle">우리 반 전체 순위</strong>
-    <button class="roomRanks" id="srClose" type="button">
-      닫기
-    </button>
-  </div>
-  <div id="srMine" role="status"></div>
-  <div id="srRows" tabindex="0"></div>
-  <div class="srFoot" id="srNote"></div>
-</dialog>
+    <section id="ranking" hidden>
+      <h2>🏆 우리 반 전체 순위</h2>
+      <div id="rankingList"></div>
+    </section>
+  </main>
 
-<script src="/index-02.js"></script>
-
+  <script src="script.js"></script>
 </body>
 </html>
