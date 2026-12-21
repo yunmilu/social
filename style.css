@@ -4,209 +4,93 @@
 
 body {
   margin: 0;
-  min-height: 100vh;
-  background:
-    radial-gradient(
-      ellipse at 30% 32%,
-      #173466 0,
-      transparent 55%
-    ),
-    #080f23;
-  color: #f7fbff;
-  font-family: system-ui, sans-serif;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+
+  background: radial-gradient(
+    ellipse at top,
+    #21447d,
+    #080f23 75%
+  );
+
+  color: white;
+  font: 16px/1.5 system-ui, sans-serif;
   word-break: keep-all;
 }
 
-header,
-main,
-footer {
-  width: min(1100px, 92%);
-  margin: auto;
+main {
+  width: min(92%, 490px);
+  padding: 32px 0;
 }
 
 header {
-  height: 86px;
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid #ffffff25;
-}
-
-header strong {
-  font-size: 20px;
 }
 
 a {
-  color: white;
-  text-decoration: none;
-  font-weight: 750;
-  cursor: pointer;
-}
-
-a:hover {
-  color: #66ffe3;
-}
-
-.hero {
-  min-height: calc(100vh - 160px);
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  align-items: center;
-  gap: 5%;
-  padding: 40px 0;
-}
-
-.art {
-  text-align: center;
-  overflow: hidden;
-}
-
-.art::after {
-  content: "";
-  display: block;
-  height: 9px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    #47f3d6,
-    #85fff4,
-    transparent
-  );
-  border-radius: 50%;
+  color: #70ffe0;
+  font-weight: 700;
+  text-underline-offset: 4px;
 }
 
 h1 {
-  font-size: clamp(42px, 6.6vw, 82px);
-  letter-spacing: -0.085em;
-  line-height: 1.1;
-  transform: skew(-8deg);
-  text-shadow: 0 6px #2362d7;
-  margin: 18px 0 30px;
-  font-weight: 1000;
+  text-align: center;
+  font-size: clamp(36px, 9vw, 58px);
+  letter-spacing: -.07em;
+  text-shadow: 0 5px #2362d7;
+  transform: skew(-7deg);
 }
 
-h2 {
-  font-size: clamp(24px, 3vw, 32px);
-  letter-spacing: -0.05em;
-  margin: 6px 0 24px;
+form,
+nav {
+  display: grid;
+  gap: 14px;
+  text-align: center;
 }
 
-small {
-  color: #64f9da;
-  font-size: 14px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-}
-
-.cars img {
-  width: 32%;
-  vertical-align: bottom;
-  position: relative;
-  filter: drop-shadow(0 0 28px #57efe42e);
-}
-
-.cars img:nth-child(2) {
-  width: 43%;
-  margin: 0 -9%;
-  z-index: 1;
-}
-
-.cars img:first-child {
-  transform: rotate(-13deg) translateY(12%);
-}
-
-.cars img:last-child {
-  transform: rotate(13deg) translateY(12%);
-}
-
-.panel {
-  background: linear-gradient(
-    130deg,
-    #1a2b50,
-    #0e1933
-  );
+form {
+  padding: 26px;
   border: 1px solid #45577c;
   border-radius: 24px;
-  padding: clamp(20px, 3.3vw, 40px);
-  box-shadow: 0 20px 48px #0003;
+  background: #132343;
 }
 
 input,
 button {
   width: 100%;
-  min-height: 50px;
-  padding: 14px 18px;
-  border-radius: 13px;
-  font-weight: 800;
-  text-align: center;
+  min-width: 0;
+  padding: 14px;
+  border: 0;
+  border-radius: 12px;
 }
 
 input {
   background: #080f23;
-  border: 1px solid #50638a;
   color: white;
-  margin: 8px 0 14px;
-  font-size: 32px;
-  letter-spacing: 0.17em;
-}
-
-input:focus {
-  outline: 2px solid #55f4cf;
+  font: bold 30px monospace;
+  letter-spacing: .15em;
+  text-align: center;
 }
 
 button {
   background: #55f4cf;
-  color: #051c2d;
-  border: none;
-  font-size: 18px;
+  color: #071832;
+  font: bold 17px system-ui;
   cursor: pointer;
 }
 
-button:hover {
-  filter: brightness(1.12);
+.sub {
+  background: #304b79;
+  color: white;
 }
 
-p {
-  color: #bed0ee;
-  font-size: 14px;
-  line-height: 1.6;
+nav {
+  margin-top: 26px;
 }
 
-.links {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 14px;
-  margin-top: 24px;
-}
-
-footer {
-  border-top: 1px solid #ffffff25;
-  padding: 16px 0 26px;
-  color: #a5bade;
-  font-size: 13px;
-}
-
-@media (max-width: 768px) {
-  .hero {
-    grid-template-columns: 1fr;
-    gap: 32px;
-  }
-
-  .art {
-    max-width: 450px;
-    margin: auto;
-  }
-
-  header {
-    height: 68px;
-  }
-
-  header strong {
-    font-size: 16px;
-  }
-
-  .panel {
-    padding: 24px;
-  }
+:focus-visible {
+  outline: 3px solid #ffdc7b;
+  outline-offset: 3px;
 }
