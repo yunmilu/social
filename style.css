@@ -1,96 +1,147 @@
 * {
   box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 body {
-  margin: 0;
-  min-height: 100svh;
-  display: grid;
-  place-items: center;
-
-  background: radial-gradient(
-    ellipse at top,
-    #21447d,
-    #080f23 75%
-  );
-
-  color: white;
-  font: 16px/1.5 system-ui, sans-serif;
-  word-break: keep-all;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #f4f6fa;
+  color: #1f2937;
+  min-height: 100vh;
 }
 
-main {
-  width: min(92%, 490px);
-  padding: 32px 0;
-}
-
-header {
+.header {
   display: flex;
   justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  background: #fff;
+  border-bottom: 1px solid #e5e7eb;
 }
 
-a {
-  color: #70ffe0;
+.logo {
+  font-size: 1.15rem;
   font-weight: 700;
-  text-underline-offset: 4px;
-}
-
-h1 {
-  text-align: center;
-  font-size: clamp(36px, 9vw, 58px);
-  letter-spacing: -.07em;
-  text-shadow: 0 5px #2362d7;
-  transform: skew(-7deg);
-}
-
-form,
-nav {
-  display: grid;
-  gap: 14px;
-  text-align: center;
-}
-
-form {
-  padding: 26px;
-  border: 1px solid #45577c;
-  border-radius: 24px;
-  background: #132343;
-}
-
-input,
-button {
-  width: 100%;
-  min-width: 0;
-  padding: 14px;
-  border: 0;
-  border-radius: 12px;
-}
-
-input {
-  background: #080f23;
-  color: white;
-  font: bold 30px monospace;
-  letter-spacing: .15em;
-  text-align: center;
-}
-
-button {
-  background: #55f4cf;
-  color: #071832;
-  font: bold 17px system-ui;
   cursor: pointer;
 }
 
-.sub {
-  background: #304b79;
-  color: white;
+.nav {
+  display: flex;
+  gap: 8px;
 }
 
-nav {
-  margin-top: 26px;
+.container {
+  max-width: 720px;
+  margin: 44px auto;
+  padding: 0 20px;
 }
 
-:focus-visible {
-  outline: 3px solid #ffdc7b;
-  outline-offset: 3px;
+.view {
+  display: none;
+  background: #fff;
+  padding: 32px;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  text-align: center;
+}
+
+.view.active {
+  display: block;
+}
+
+.view h2 {
+  font-size: 1.55rem;
+  margin-bottom: 10px;
+}
+
+.view p {
+  color: #4b5563;
+  margin-bottom: 22px;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn,
+.nav-btn {
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  color: #111827;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn.primary,
+.nav-btn.primary {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #fff;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.notice-form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.notice-form input {
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+}
+
+.notice-list {
+  list-style: none;
+  text-align: left;
+  margin-bottom: 24px;
+}
+
+.notice-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  margin-bottom: 8px;
+}
+
+.delete-btn {
+  border: none;
+  background: #fee2e2;
+  color: #991b1b;
+  padding: 4px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.game-stats {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-bottom: 20px;
+  font-size: 1.05rem;
+}
+
+.status-text {
+  min-height: 24px;
+  margin-top: 16px;
+  font-weight: 600;
+}
+
+.back-btn {
+  margin-top: 20px;
 }
