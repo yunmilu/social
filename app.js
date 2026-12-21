@@ -1,238 +1,131 @@
-const STORAGE_KEYS = {
-  missions: "lcr_missions_v1",
-  checked: "lcr_checked_v1",
-  submissions: "lcr_submissions_v1",
-  theme: "lcr_theme_v1"
-};
+const QUESTIONS = [
+  {
+    prompt: "1. 단체협약과 근로계약의 관계로 가장 알맞은 것은?",
+    choices: ["근로계약이 유리하면 우선 적용", "단체협약이 무조건 무효", "구두 합의만 효력 있음"]
+  },
+  {
+    prompt: "2. 최저임금제도의 주된 목적으로 꼽기 어려운 것은?",
+    choices: ["임금의 최저수준 보장", "노동자 생활 안정", "임금명세서 교부 면제"]
+  },
+  {
+    prompt: "3. 교실 퀴즈 토론: 우리 반에서 가장 먼저 지켜야 할 노동 권리는?",
+    choices: ["휴게시간 보장", "부당해고 예방", "공정한 평가 기준"]
+  }
+];
 
-const TEACHER_PASSCODE = "165360";
-
-const DEFAULT_MISSIONS = [
-  { id: "m1", title: "미션 1. 근로기준법 핵심 조항 찾기", desc: "임금명세서·휴게시간·최저임금 관련 기준 1가지 정리" },
-  { id: "m2", title: "미션 2. 청소년 아르바이트 사례 분석", desc: "부당대우 상황의 원인과 해결 기관 확인" },
-  { id: "m3", title: "미션 3. 모둠 토의 및 권리 카드 작성", desc: "직장 내 존중 문화 실천 약속 1줄 작성" }
+const INITIAL_RANKING = [
+  { team: "1모둠", score: 90 },
+  { team: "2모둠", score: 80 },
+  { team: "3모둠", score: 70 },
+  { team: "4모둠", score: 60 }
 ];
 
 const els = {
-  studentView: document.getElementById("student-view"),
-  teacherView: document.getElementById("teacher-view"),
-  teacherLock: document.getElementById("teacher-lock"),
-  teacherPanel: document.getElementById("teacher-panel"),
-  teacherCodeInput: document.getElementById("teacher-code-input"),
-  teacherUnlockBtn: document.getElementById("teacher-unlock-btn"),
-  lockError: document.getElementById("lock-error"),
-  btnStudent: document.getElementById("btn-student"),
-  btnTeacher: document.getElementById("btn-teacher"),
-  themeSelect: document.getElementById("theme-select"),
-  missionList: document.getElementById("mission-list"),
-  progressText: document.getElementById("progress-text"),
-  progressFill: document.getElementById("progress-fill"),
-  studentName: document.getElementById("student-name"),
-  studentTeam: document.getElementById("student-team"),
-  submitRally: document.getElementById("submit-rally"),
-  studentStatus: document.getElementById("student-status"),
-  addMissionForm: document.getElementById("add-mission-form"),
-  newMissionTitle: document.getElementById("new-mission-title"),
-  newMissionDesc: document.getElementById("new-mission-desc"),
-  submissionsTbody: document.getElementById("submissions-tbody"),
-  exportJson: document.getElementById("export-json"),
-  resetRecords: document.getElementById("reset-records")
+  roomHashInput: document.getElementById("room-hash-input"),
+  teacherRoomLink: document.getElementById("teacher-room-link"),
+  questionSelect: document.getElementById("question-select"),
+  questionBadge: document.getElementById("question-badge"),
+  questionPrompt: document.getElementById("question-prompt"),
+  choicesList: document.getElementById("choices-list"),
+  nextQuestionBtn: document.getElementById("next-question-btn"),
+  liveRankingList: document.getElementById("live-ranking-list"),
+  drawerRankingList: document.getElementById("drawer-ranking-list"),
+  addScoreBtn: document.getElementById("add-score-btn"),
+  openRankingBtn: document.getElementById("open-ranking-btn"),
+  closeRankingBtn: document.getElementById("close-ranking-btn"),
+  rankingBackdrop: document.getElementById("ranking-backdrop")
 };
 
-function readJSON(key, fallback) {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
-  } catch {
-    return fallback;
-  }
+let currentIndex = 0;
+let selectedChoice = null;
+let ranking = [...INITIAL_RANKING];
+
+function syncHash() {
+  const raw = window.location.hash.replace(/^#/, "").trim() || "165360";
+  els.roomHashInput.value = raw;
+  els.teacherRoomLink.href = `./teacher#${raw}`;
 }
 
-function writeJSON(key, value) {
-  localStorage.setItem(key, JSON.stringify(value));
+function renderQuestionSelect() {
+  els.questionSelect.innerHTML = QUESTIONS.map(
+    (q, i) => `<option value="${i}">문항 ${i + 1}</option>`
+  ).join("");
+  els.questionSelect.value = String(currentIndex);
 }
 
-function applyTheme(mode) {
-  const root = document.documentElement;
-  if (mode === "system") {
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    root.dataset.theme = prefersDark ? "dark" : "light";
-  } else {
-    root.dataset.theme = mode;
-  }
-  localStorage.setItem(STORAGE_KEYS.theme, mode);
-}
+function renderQuestion() {
+  const q = QUESTIONS[currentIndex];
+  els.questionBadge.textContent = `${currentIndex + 1} / ${QUESTIONS.length}`;
+  els.questionPrompt.textContent = q.prompt;
+  els.choicesList.innerHTML = "";
 
-function isTeacherRoute() {
-  return window.location.pathname.includes("/teacher");
-}
-
-function getHashCode() {
-  return window.location.hash.replace(/^#/, "").trim();
-}
-
-function syncRoute() {
-  const teacherMode = isTeacherRoute();
-  els.studentView.classList.toggle("hidden", teacherMode);
-  els.teacherView.classList.toggle("hidden", !teacherMode);
-
-  if (teacherMode) {
-    const unlocked = getHashCode() === TEACHER_PASSCODE;
-    els.teacherLock.classList.toggle("hidden", unlocked);
-    els.teacherPanel.classList.toggle("hidden", !unlocked);
-    if (unlocked) renderSubmissions();
-  }
-}
-
-function renderMissions() {
-  const missions = readJSON(STORAGE_KEYS.missions, DEFAULT_MISSIONS);
-  const checked = readJSON(STORAGE_KEYS.checked, {});
-
-  els.missionList.innerHTML = "";
-  missions.forEach((m) => {
-    const row = document.createElement("label");
-    row.className = "mission-item";
-
-    const cb = document.createElement("input");
-    cb.type = "checkbox";
-    cb.checked = Boolean(checked[m.id]);
-    cb.addEventListener("change", () => {
-      const next = readJSON(STORAGE_KEYS.checked, {});
-      next[m.id] = cb.checked;
-      writeJSON(STORAGE_KEYS.checked, next);
-      updateProgress();
+  q.choices.forEach((choice, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `choice-btn${selectedChoice === idx ? " selected" : ""}`;
+    btn.textContent = choice;
+    btn.addEventListener("click", () => {
+      selectedChoice = idx;
+      renderQuestion();
     });
-
-    const textWrap = document.createElement("div");
-    textWrap.innerHTML = `<div class="mission-title">${m.title}</div><div class="mission-desc">${m.desc}</div>`;
-
-    row.append(cb, textWrap);
-    els.missionList.appendChild(row);
-  });
-
-  updateProgress();
-}
-
-function updateProgress() {
-  const missions = readJSON(STORAGE_KEYS.missions, DEFAULT_MISSIONS);
-  const checked = readJSON(STORAGE_KEYS.checked, {});
-  const done = missions.filter((m) => checked[m.id]).length;
-  const total = missions.length;
-  const pct = total ? Math.round((done / total) * 100) : 0;
-
-  els.progressText.textContent = `${done} / ${total} 완료 (${pct}%)`;
-  els.progressFill.style.width = `${pct}%`;
-}
-
-function renderSubmissions() {
-  const list = readJSON(STORAGE_KEYS.submissions, []);
-  els.submissionsTbody.innerHTML = "";
-
-  if (!list.length) {
-    els.submissionsTbody.innerHTML = `<tr><td colspan="4" class="muted">제출 기록이 없습니다.</td></tr>`;
-    return;
-  }
-
-  list.slice().reverse().forEach((item) => {
-    const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td>${item.submittedAt}</td>
-      <td>${item.name}</td>
-      <td>${item.team}</td>
-      <td>${item.done} / ${item.total}</td>
-    `;
-    els.submissionsTbody.appendChild(tr);
+    els.choicesList.appendChild(btn);
   });
 }
 
-// 이벤트 바인딩
-els.btnStudent.addEventListener("click", () => {
-  history.pushState({}, "", "./");
-  syncRoute();
-});
-
-els.btnTeacher.addEventListener("click", () => {
-  history.pushState({}, "", `./teacher#${TEACHER_PASSCODE}`);
-  syncRoute();
-});
-
-els.teacherUnlockBtn.addEventListener("click", () => {
-  const code = els.teacherCodeInput.value.trim();
-  if (code === TEACHER_PASSCODE) {
-    window.location.hash = `#${TEACHER_PASSCODE}`;
-    els.lockError.textContent = "";
-    syncRoute();
-  } else {
-    els.lockError.textContent = "코드가 일치하지 않습니다.";
-  }
-});
-
-els.submitRally.addEventListener("click", () => {
-  const name = els.studentName.value.trim();
-  const team = els.studentTeam.value.trim();
-  if (!name || !team) {
-    els.studentStatus.textContent = "학번·이름과 모둠을 먼저 입력하세요.";
-    return;
-  }
-
-  const missions = readJSON(STORAGE_KEYS.missions, DEFAULT_MISSIONS);
-  const checked = readJSON(STORAGE_KEYS.checked, {});
-  const done = missions.filter((m) => checked[m.id]).length;
-
-  const submissions = readJSON(STORAGE_KEYS.submissions, []);
-  submissions.push({
-    submittedAt: new Date().toLocaleString("ko-KR"),
-    name,
-    team,
-    done,
-    total: missions.length
-  });
-  writeJSON(STORAGE_KEYS.submissions, submissions);
-  els.studentStatus.textContent = "브라우저 기록에 저장되었습니다.";
-});
-
-els.addMissionForm.addEventListener("submit", (e) => {
-  e.preventDefault();
-  const title = els.newMissionTitle.value.trim();
-  const desc = els.newMissionDesc.value.trim();
-  if (!title || !desc) return;
-
-  const missions = readJSON(STORAGE_KEYS.missions, DEFAULT_MISSIONS);
-  missions.push({ id: `m_${Date.now()}`, title, desc });
-  writeJSON(STORAGE_KEYS.missions, missions);
-  els.addMissionForm.reset();
-  renderMissions();
-});
-
-els.exportJson.addEventListener("click", () => {
-  const data = {
-    missions: readJSON(STORAGE_KEYS.missions, DEFAULT_MISSIONS),
-    submissions: readJSON(STORAGE_KEYS.submissions, [])
-  };
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "labor-class-rally-backup.json";
-  a.click();
-  URL.revokeObjectURL(url);
-});
-
-els.resetRecords.addEventListener("click", () => {
-  localStorage.removeItem(STORAGE_KEYS.submissions);
-  renderSubmissions();
-});
-
-els.themeSelect.addEventListener("change", (e) => applyTheme(e.target.value));
-window.addEventListener("hashchange", syncRoute);
-window.addEventListener("popstate", syncRoute);
-
-// 초기 실행
-const savedTheme = localStorage.getItem(STORAGE_KEYS.theme) || "system";
-els.themeSelect.value = savedTheme;
-applyTheme(savedTheme);
-if (!localStorage.getItem(STORAGE_KEYS.missions)) {
-  writeJSON(STORAGE_KEYS.missions, DEFAULT_MISSIONS);
+function renderRankings() {
+  const sorted = [...ranking].sort((a, b) => b.score - a.score);
+  const markup = sorted
+    .map(
+      (row, idx) =>
+        `<li class="ranking-item"><span>${idx + 1}위 · ${row.team}</span><strong>${row.score}점</strong></li>`
+    )
+    .join("");
+  els.liveRankingList.innerHTML = markup;
+  els.drawerRankingList.innerHTML = markup;
 }
-renderMissions();
-syncRoute();
+
+els.roomHashInput.addEventListener("input", () => {
+  const clean = els.roomHashInput.value.trim() || "165360";
+  window.location.hash = `#${clean}`;
+  els.teacherRoomLink.href = `./teacher#${clean}`;
+});
+
+els.questionSelect.addEventListener("change", (e) => {
+  currentIndex = Number(e.target.value) || 0;
+  selectedChoice = null;
+  renderQuestion();
+});
+
+els.nextQuestionBtn.addEventListener("click", () => {
+  currentIndex = (currentIndex + 1) % QUESTIONS.length;
+  selectedChoice = null;
+  els.questionSelect.value = String(currentIndex);
+  renderQuestion();
+});
+
+els.addScoreBtn.addEventListener("click", () => {
+  const target = ranking[currentIndex % ranking.length];
+  target.score += 10;
+  renderRankings();
+});
+
+els.openRankingBtn.addEventListener("click", () => {
+  els.rankingBackdrop.classList.remove("hidden");
+});
+
+els.closeRankingBtn.addEventListener("click", () => {
+  els.rankingBackdrop.classList.add("hidden");
+});
+
+els.rankingBackdrop.addEventListener("click", (e) => {
+  if (e.target === els.rankingBackdrop) {
+    els.rankingBackdrop.classList.add("hidden");
+  }
+});
+
+window.addEventListener("hashchange", syncHash);
+
+syncHash();
+renderQuestionSelect();
+renderQuestion();
+renderRankings();
